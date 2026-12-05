@@ -1,0 +1,41 @@
+name: Оновлення списку картинок
+
+on:
+  push:
+    paths:
+      - 'img/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-list:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Створити list.json
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const dir = "img";
+            if (!fs.existsSync(dir)) process.exit(0);
+            const exts = [".webp", ".png", ".jpg", ".jpeg"];
+            const files = fs.readdirSync(dir)
+              .filter(f => exts.includes(path.extname(f).toLowerCase()))
+              .map(f => ({
+                word: path.parse(f).name.normalize("NFC").toLowerCase(),
+                file: f
+              }));
+            fs.writeFileSync("list.json", JSON.stringify(files, null, 2), "utf8");
+          '
+
+      - name: Зберегти зміни
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add list.json
+          git diff --staged --quiet || git commit -m "Оновлено список картинок"
+          git push
