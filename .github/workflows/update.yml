@@ -22,7 +22,7 @@ jobs:
             const path = require("path");
             const dir = "img";
             if (!fs.existsSync(dir)) process.exit(0);
-            const exts = [".webp", ".png", ".jpg", ".jpeg"];
+            const exts = [".webp", ".png", ".jpg", ".jpeg", ".svg"];
             const files = fs.readdirSync(dir)
               .filter(f => exts.includes(path.extname(f).toLowerCase()))
               .map(f => ({
